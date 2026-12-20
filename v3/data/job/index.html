@@ -23,6 +23,21 @@
       </select>
     </label>
     <label>Pause (ms) <input type="number" id="gap" min="250" step="250" value="1000"></label>
+    <details id="filters">
+      <summary>File types</summary>
+      <div id="filter-panel">
+        <fieldset id="video-types"><legend>Video</legend></fieldset>
+        <fieldset id="audio-types"><legend>Audio</legend></fieldset>
+        <fieldset id="sizes"><legend>Ignore files smaller than</legend>
+          <label><input type="radio" name="size" value="10"> 10 KB</label>
+          <label><input type="radio" name="size" value="100"> 100 KB</label>
+          <label><input type="radio" name="size" value="1024"> 1 MB</label>
+          <label><input type="radio" name="size" value="2048"> 2 MB</label>
+          <label><input type="radio" name="size" value="custom"> Custom <input type="number" id="custom-size" min="0"> KB</label>
+        </fieldset>
+        <small>Applies to files found from now on. Reload the video page after a change.</small>
+      </div>
+    </details>
     <span id="status" role="status"></span>
     <button type="button" id="stop-live" hidden>Stop and save</button>
   </header>
@@ -162,6 +177,7 @@ Applies to Download Selected and queued downloads. Single downloads are not numb
   <!-- MP4Box -->
   <!-- <script type="text/javascript" src="externals/mp4box.all.js"></script> -->
   <!-- Page -->
+  <script type="text/javascript" src="/media.js"></script>
   <script type="text/javascript" src="/network/core.js"></script>
   <script type="text/javascript" src="file-picker-polyfill.js"></script>
   <script type="text/javascript" src="helper.js"></script>
@@ -173,6 +189,7 @@ Applies to Download Selected and queued downloads. Single downloads are not numb
   <script type="text/javascript" src="build.js"></script>
   <script type="text/javascript" src="index.js"></script>
   <script type="text/javascript" src="session.js"></script>
+  <script type="text/javascript" src="filters.js"></script>
   <!-- Plugins -->
   <!-- <script type="text/javascript" src="plugins/codec.js"></script> -->
   <!-- <script type="text/javascript" src="plugins/preview.js"></script> -->

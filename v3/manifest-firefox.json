@@ -19,7 +19,7 @@
   "homepage_url": "https://webextension.org/listing/hls-downloader.html",
   "background": {
     "scripts": [
-      "network/core.js",
+      "media.js", "network/core.js",
       "network/icon.js",
       "context.js",
       "plugins/blob-detector/tld.js",

@@ -9,13 +9,14 @@ Changes in this fork:
 - Live playlists are recorded continuously until the stream ends or you press **Stop and save**.
 - Playlist reloads and player fragments are hidden from the list.
 - Restyled download window.
+- Choose which video and audio file types to look for, and ignore files below a minimum size.
 
 Limits: no tool can guarantee a server never returns 429. A live recording is written to disk when it
 stops, so keep the window open. Audio served as a separate live stream is not merged into the video.
 
 Load it from `chrome://extensions` → **Load unpacked** → the `v3` folder. Record only what you are allowed to.
 
-Tests: `node --test test/fork.test.mjs`
+Tests: `node --test test/*.test.mjs`
 
 ---
 

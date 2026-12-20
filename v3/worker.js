@@ -20,6 +20,7 @@
 /* global network, extract */
 
 if (typeof importScripts !== 'undefined') {
+  self.importScripts('media.js');
   self.importScripts('network/core.js');
   self.importScripts('network/icon.js');
   self.importScripts('context.js');
@@ -114,7 +115,13 @@ const badge = (n, tabId) => {
   }
 };
 
-const observe = d => {
+/* the user's choice of types and minimum size */
+const filters = () => chrome.storage.local.get({
+  'network.types.core': [...self.media.video, ...self.media.audio],
+  'min-size': self.media.minSize
+}).then(p => ({types: p['network.types.core'], minSize: p['min-size']}));
+
+const observe = async d => {
   // hard-coded excludes
   if (d.initiator && d.initiator.startsWith('https://www.youtube.com')) {
     return;
@@ -131,6 +138,17 @@ const observe = d => {
     return;
   }
 
+  const contentType = d.responseHeaders.find(o => o.name.toLowerCase() === 'content-type')?.value;
+  // subtitles have their own list and are not part of the media filters
+  if (/\.(vtt|webvtt|srt)(\?|$)/i.test(d.url) === false && self.media.wanted({
+    url: d.url,
+    contentType,
+    size: self.media.sizeOf(d.responseHeaders),
+    requestType: d.type
+  }, await filters()) === false) {
+    return;
+  }
+
   chrome.scripting.executeScript({
     target: {
       tabId: d.tabId
@@ -138,6 +156,10 @@ const observe = d => {
     func: (size, v) => {
       self.storage = self.storage || new Map();
       self.ports = self.ports || new Set();
+      // stream segments would flood the list and push the playlist out of it
+      if (/(\.(ts|m4s)|_part\d+\.mp4)(\?|$)/i.test(v.url) && [...self.storage.keys()].some(k => /\.(m3u8|mpd)(\?|$)/i.test(k))) {
+        return self.storage.size;
+      }
       if (self.storage.has(v.url) === false) {
         for (const port of self.ports) {
           try {
@@ -232,18 +254,12 @@ let detectMedia = true;
     }, 'media type');
     install();
 
-    // media types
-    network.types({
-      core: true
-    }).then(types => {
-      push({
-        urls: types.map(s => '*://*/*.' + s + '*'),
-        types: ['xmlhttprequest']
-      }, 'xml on core types');
-      if (detectMedia) {
-        install();
-      }
-    });
+    // media types; observe() applies the user's filters, so changes need no reload
+    push({
+      urls: ['*://*/*'],
+      types: ['xmlhttprequest']
+    }, 'xml requests');
+    install();
 
     // https://iandevlin.com/html5/webvtt-example.html
     // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/track

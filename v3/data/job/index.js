@@ -36,6 +36,19 @@ Promise.all([
   tabId ? extract.player(tabId) : []
 ]).then(async ([storageEntries, performanceEntries, playerEntries]) => {
   const entries = new Map();
+  const saved = await chrome.storage.local.get({
+    'network.types.core': [...self.media.video, ...self.media.audio],
+    'min-size': self.media.minSize
+  });
+  const keep = list => (list || []).filter(o => /\.(vtt|webvtt|srt)(\?|$)/i.test(o.url) || !o.url.startsWith('http') || self.media.wanted({
+    url: o.url,
+    contentType: o.responseHeaders?.find(h => h.name.toLowerCase() === 'content-type')?.value,
+    size: self.media.sizeOf(o.responseHeaders),
+    requestType: 'media'
+  }, {types: saved['network.types.core'], minSize: saved['min-size']}));
+  playerEntries = keep(playerEntries);
+  performanceEntries = keep(performanceEntries);
+  storageEntries = keep(storageEntries);
   if (args.get('extra') === 'true') {
     try {
       const links = await new Promise(resolve => chrome.runtime.sendMessage({

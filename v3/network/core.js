@@ -28,11 +28,7 @@ const network = {
 
 // supported types
 {
-  const CORE = [
-    'flv', 'avi', 'wmv', 'mov', 'mp4', 'webm', 'mkv', // video
-    'pcm', 'wav', 'mp3', 'aac', 'ogg', 'wma', 'm4a', 'weba', 'opus', // audio
-    'm3u8', 'mpd' // stream
-  ];
+  const CORE = [...self.media.video, ...self.media.audio];
   const EXTRA = [
     'zip', 'rar', '7z', 'tar.gz',
     'img', 'iso', 'bin',
