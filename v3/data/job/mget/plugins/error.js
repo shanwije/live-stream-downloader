@@ -66,21 +66,22 @@ class EGet extends MyGet {
     };
 
     /* native fetch bound to an attempt-specific AbortController */
-    const native = controller => {
+    const native = (controller, onSend) => {
+      const options = {...extra, onSend};
       if (params?.signal && 'any' in AbortSignal) {
         return super.native(request, {
           ...params,
           signal: AbortSignal.any([controller.signal, params.signal])
-        }, extra);
+        }, options);
       }
       if (params?.signal) {
         // no AbortSignal.any support; keep the caller's signal, drop the header timeout
-        return super.native(request, params, extra);
+        return super.native(request, params, options);
       }
       return super.native(request, {
         ...params,
         signal: controller.signal
-      }, extra);
+      }, options);
     };
 
     /*
@@ -90,10 +91,13 @@ class EGet extends MyGet {
     */
     const connect = async (ms = timeout.delay.initial) => {
       const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(Error('NO_INIT_TIMEOUT')), ms);
+      let id;
 
       try {
-        const response = await native(controller);
+        const response = await native(controller, () => {
+          clearTimeout(id);
+          id = setTimeout(() => controller.abort(Error('NO_INIT_TIMEOUT')), ms);
+        });
         timeout.controller = controller;
         return response;
       }

@@ -1,3 +1,24 @@
+# gentle stream downloader
+
+Fork of [chandler-stimson/live-stream-downloader](https://github.com/chandler-stimson/live-stream-downloader) (MPL-2.0).
+
+Changes in this fork:
+
+- One paced queue for every request. It obeys `Retry-After` and slows down after a 429 or 503.
+- Recorded videos download at playback speed by default.
+- Live playlists are recorded continuously until the stream ends or you press **Stop and save**.
+- Playlist reloads and player fragments are hidden from the list.
+- Restyled download window.
+
+Limits: no tool can guarantee a server never returns 429. A live recording is written to disk when it
+stops, so keep the window open. Audio served as a separate live stream is not merged into the video.
+
+Load it from `chrome://extensions` → **Load unpacked** → the `v3` folder. Record only what you are allowed to.
+
+Tests: `node --test test/fork.test.mjs`
+
+---
+
 # live-stream-downloader
 Download M3U8 live streams to the local disk
 

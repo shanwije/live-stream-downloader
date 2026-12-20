@@ -32,7 +32,7 @@ const parse = async (manifest, file, href, codec, next) => {
 
     // what if manifest is a media
     if (!uri.href.includes('.mpd') && !uri.href.includes('.m3u8')) {
-      const r = await fetch(uri.href);
+      const r = await (self.pacedFetch || fetch)(uri.href);
       const type = r.headers.get('Content-Type');
       if (type) {
         if (type.startsWith('video/') || type.startsWith('audio/')) {
@@ -44,7 +44,7 @@ const parse = async (manifest, file, href, codec, next) => {
       }
     }
 
-    manifest = await fetch(uri.href).then(r => {
+    manifest = await (self.pacedFetch || fetch)(uri.href).then(r => {
       if (r.ok) {
         href = uri.href;
         return r.text();
@@ -203,6 +203,11 @@ const parse = async (manifest, file, href, codec, next) => {
   }
 
   const segments = parser.manifest.segments;
+
+  // a playlist without an end marker is live: keep reloading it instead of saving only what is listed now
+  if (parser.manifest.endList !== true && href && !href.includes('.mpd') && !manifest.includes('<MPD')) {
+    return self.liveJob(href, file);
+  }
 
   if (segments.length) {
     // do we have a valid segment

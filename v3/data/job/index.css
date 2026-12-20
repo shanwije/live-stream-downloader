@@ -379,3 +379,86 @@ body[data-mode="download"] #hrefs input[type="submit"] {
 .contents {
   display: contents;
 }
+
+/* fork: a calmer, readable layout with a status bar */
+:root {
+  --fg-blue: #2563eb;
+  --fg-brown: #374151;
+  --bg-light-dark: rgba(100, 116, 139, 0.12);
+}
+body {
+  font: 14px system-ui, sans-serif;
+  color: #1f2937;
+  grid-template-rows: min-content min-content 1fr min-content min-content;
+}
+body[data-mode=download] {
+  grid-template-rows: min-content min-content min-content 1fr min-content min-content;
+}
+#bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bg-light-dark);
+  position: relative;
+  z-index: 10; /* stays usable above the "download in progress" overlay */
+  background: var(--bg-light);
+}
+#status {
+  flex: 1;
+  font-weight: 600;
+}
+#gap {
+  width: 8ch;
+}
+select, button, input[type=submit], input[type=button], input[type=number] {
+  height: auto;
+  padding: 6px 12px;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  border-radius: 6px;
+  background: var(--bg-light);
+  color: inherit;
+  box-shadow: none;
+  text-shadow: none;
+}
+input[type=submit][data-id=download], #stop-live {
+  background: var(--fg-blue);
+  border-color: var(--fg-blue);
+  color: #fff;
+}
+#hrefs {
+  grid-gap: 8px 12px;
+}
+#hrefs .entry:nth-child(2n) [data-id="href"] {
+  background: none;
+}
+#hrefs span[data-id=href] {
+  padding: 8px;
+  border-radius: 6px;
+}
+#hrefs input[type=submit]:not(:last-child),
+#hrefs input[type=button]:not(:last-child) {
+  margin-right: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-light: #111827;
+  }
+  body, body[data-mode=done], body[data-mode=error] {
+    color: #e5e7eb;
+    color-scheme: dark;
+  }
+  body[data-mode=done] { background: #0f2417; }
+  body[data-mode=error] { background: #3b1515; }
+  #options > div > div { background: var(--bg-light); }
+  #hrefs span[data-id=href] { color: #cbd5e1; }
+}
+#tools {
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}

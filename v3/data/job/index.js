@@ -100,7 +100,7 @@ Promise.all([
     }
   }
 
-  await addEntries(entries);
+  await addEntries(self.tidy(entries));
 
   // forbidden
   document.getElementById('forbiddens').textContent = forbiddens;

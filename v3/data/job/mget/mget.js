@@ -194,11 +194,14 @@ class MGet {
       Downloading gains nothing from the HTTP cache; init segments are cached
       explicitly by the cache plugin through the Cache API.
     */
-    const r = await fetch(request, {
-      ...params,
-      cache: 'no-store'
-    });
-    return r;
+    const send = () => {
+      extra.onSend?.(); // timeouts must start here, not while waiting in the queue
+      return fetch(request, {
+        ...params,
+        cache: 'no-store'
+      });
+    };
+    return self.pacedRequest ? self.pacedRequest(request.url || request, send) : send();
   }
   /*
     returns a valid link with arguments from a segment
@@ -308,7 +311,8 @@ class MGet {
           (type === 'bytes' && computable !== 'false') || r.status === 206
         );
 
-        if (rangable && size > this.options['thread-size']) {
+        // splitting a file only adds requests when there is a single thread
+        if (rangable && this.options['threads'] > 1 && size > this.options['thread-size']) {
           segment.extraThreads = segment.extraThreads || new Set();
 
           return new Promise((resolve, reject) => {
@@ -420,7 +424,7 @@ MGet.OPTIONS = {
   'thread-initial-timeout': 10000, // ms
   'error-tolerance': 30, // number of times a single uri can throw error before breaking
   'error-delay': 300, // ms; min-delay before restarting the segment
-  'threads': 2, // number; max number of simultaneous threads
+  'threads': 1, // number; one at a time, so requests do not burst into a rate limit
   'next-segment-wait': 2000 // ms; time to wait after a segment is started, before considering the next segment,
 };
 
