@@ -11,6 +11,7 @@ Changes in this fork:
 - Restyled download window.
 - Choose which video and audio file types to look for, and ignore files below a minimum size.
 - Finds Flowplayer videos before they are played.
+- **Record while playing** saves what the player loads, without requesting anything again. Click it, the video page reloads, press play, then **Save recording**. Only what the player loads is saved; DRM-protected video is refused.
 
 Limits: no tool can guarantee a server never returns 429. A live recording is written to disk when it
 stops, so keep the window open. Audio served as a separate live stream is not merged into the video.
