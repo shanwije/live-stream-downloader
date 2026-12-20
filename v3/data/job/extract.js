@@ -152,6 +152,35 @@ extract.player = async tabId => {
           }
         }
 
+        // flowplayer; the source is in the config before anything is requested
+        try {
+          const sources = o => [].concat(o || []).map(s => typeof s === 'string' ? {src: s} : s);
+          const found = [];
+          // Flowplayer Native
+          for (const api of self.flowplayer.instances || []) {
+            found.push(...sources(api.opts?.src));
+          }
+          // Flowplayer 7 and older
+          for (const root of document.querySelectorAll('.flowplayer')) {
+            const {clip, playlist} = self.flowplayer(root)?.conf || {};
+            for (const item of [clip, ...(playlist || [])]) {
+              found.push(...sources(item?.sources));
+            }
+          }
+          for (const {src, type} of found) {
+            if (src && src.startsWith('blob:') === false) {
+              list.push({
+                initiator: location.href,
+                url: new URL(src, location.href).href,
+                timeStamp: performance.timing.domComplete,
+                source: 'Flowplayer',
+                ...(type && {responseHeaders: [{name: 'Content-Type', value: type}]})
+              });
+            }
+          }
+        }
+        catch (e) {}
+
         // sound manager
         try {
           for (const {url} of Object.values(self.soundManager.sounds)) {

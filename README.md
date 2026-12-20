@@ -10,6 +10,7 @@ Changes in this fork:
 - Playlist reloads and player fragments are hidden from the list.
 - Restyled download window.
 - Choose which video and audio file types to look for, and ignore files below a minimum size.
+- Finds Flowplayer videos before they are played.
 
 Limits: no tool can guarantee a server never returns 429. A live recording is written to disk when it
 stops, so keep the window open. Audio served as a separate live stream is not merged into the video.
