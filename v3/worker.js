@@ -27,6 +27,8 @@ if (typeof importScripts !== 'undefined') {
   self.importScripts('/plugins/blob-detector/tld.js');
   self.importScripts('/plugins/blob-detector/core.js');
   self.importScripts('/data/job/extract.js');
+  self.importScripts('/data/job/tidy.js');
+  self.importScripts('/overlay/service.js');
 }
 
 self.notify = (tabId, text, title) => {
@@ -75,7 +77,41 @@ const open = async (tab, extra = []) => {
     type: 'popup'
   });
 };
-chrome.action.onClicked.addListener(tab => open(tab));
+self.openJob = open;
+// the panel cannot go into browser pages or other extensions; use the window there
+chrome.action.onClicked.addListener(tab => self.overlay.show(tab.id).catch(() => open(tab)));
+
+/* what the panel lists for a tab */
+self.foundMedia = async tab => {
+  const entries = new Map();
+  for (const source of ['player', 'performance', 'storage']) {
+    for (const entry of await extract[source](tab.id).catch(() => [])) {
+      entries.set(entry.url, entry);
+    }
+  }
+  const options = await filters();
+  const type = entry => entry.responseHeaders?.find(o => o.name.toLowerCase() === 'content-type')?.value;
+  for (const [url, entry] of entries) {
+    if (!url.startsWith('http') || !self.media.wanted({
+      url,
+      contentType: type(entry),
+      size: self.media.sizeOf(entry.responseHeaders),
+      requestType: 'media'
+    }, options)) {
+      entries.delete(url);
+    }
+  }
+  return self.overlay.withoutVariants([...self.tidy(entries).values()]).slice(0, 20).map(entry => {
+    const path = new URL(entry.url).pathname;
+    const kind = self.media.typeOf(entry.url, type(entry)) || 'media';
+    return {
+      url: entry.url,
+      initiator: entry.initiator,
+      responseHeaders: entry.responseHeaders,
+      label: `${kind.toUpperCase()} · ${path.split('/').filter(Boolean).pop() || path}`
+    };
+  });
+};
 chrome.action.setBadgeBackgroundColor({
   color: '#666666'
 });

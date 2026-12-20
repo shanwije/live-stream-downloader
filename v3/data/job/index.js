@@ -31,9 +31,10 @@ const events = {
 
 document.title = 'Inspecting tab...';
 Promise.all([
-  tabId ? extract.storage(tabId) : [],
-  tabId ? extract.performance(tabId): [],
-  tabId ? extract.player(tabId) : []
+  // "only" is set when the panel asks for a single video
+  tabId && !args.has('only') ? extract.storage(tabId) : [],
+  tabId && !args.has('only') ? extract.performance(tabId): [],
+  tabId && !args.has('only') ? extract.player(tabId) : []
 ]).then(async ([storageEntries, performanceEntries, playerEntries]) => {
   const entries = new Map();
   const saved = await chrome.storage.local.get({
