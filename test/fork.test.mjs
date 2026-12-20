@@ -129,3 +129,23 @@ test('decrypts AES-128 live segments', async () => {
   const r = await record([playlist(3, 1, '#EXT-X-KEY:METHOD=AES-128,URI="k"', true)], { files: { k: key, 's3.ts': secret } });
   assert.deepEqual(r.written, ['hello']);
 });
+
+test('starts a live recording near the live edge, not at the oldest buffered segment', async () => {
+  const r = await record([playlist(0, 100, '', true)]);
+  assert.deepEqual(r.written, ['[s97.ts]', '[s98.ts]', '[s99.ts]']);
+  assert.equal(r.events.at(-1).missed, 0);
+});
+
+test('lowest quality still has a picture when there are audio-only variants', async () => {
+  const run = load('externals/m3u8-parser.js', 'parse.js');
+  const master = ['#EXTM3U', '#EXT-X-STREAM-INF:BANDWIDTH=900,RESOLUTION=640x360', 'high.m3u8',
+    '#EXT-X-STREAM-INF:BANDWIDTH=300,RESOLUTION=320x180', 'low.m3u8', '#EXT-X-STREAM-INF:BANDWIDTH=64', 'audio.m3u8'].join('\n');
+  const asked = [];
+  run('self').chrome = { storage: { local: { get: async () => ({ quality: 'lowest' }) } } };
+  run('self').pacedFetch = async (url) => {
+    asked.push(url.split('/').pop());
+    return new Response('#EXTM3U\n#EXTINF:4,\n0.ts\n#EXT-X-ENDLIST');
+  };
+  await run('parse')(master, null, 'https://a.com/m.m3u8', undefined, async () => {});
+  assert.deepEqual(asked, ['low.m3u8']);
+});

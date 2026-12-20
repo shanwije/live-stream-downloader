@@ -178,7 +178,10 @@ const parse = async (manifest, file, href, codec, next) => {
     else if (quality === 'lowest') {
       // remove media groups first
       // n = playlists.length - 1;
-      n = playlists.filter(o => !o.group).length - 1;
+      // audio-only variants sort last and would leave the file without a picture
+      const variants = playlists.filter(o => !o.group);
+      const visual = variants.filter(o => o.attributes?.RESOLUTION);
+      n = playlists.indexOf((visual.length ? visual : variants).at(-1));
     }
 
     const playlist = playlists[Number(n)];

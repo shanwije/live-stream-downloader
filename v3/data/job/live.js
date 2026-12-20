@@ -55,17 +55,17 @@ const record = async (url, {
     if (manifest) {
       target = manifest.targetDuration || target;
       const first = manifest.mediaSequence || 0;
+      // join where a player would: three segments back from the newest
+      next ??= first + Math.max(0, manifest.segments.length - 3);
       for (const [index, segment] of manifest.segments.entries()) {
         const sequence = first + index;
-        if (next !== undefined && sequence < next) {
+        if (sequence < next) {
           continue;
         }
         if (stopped()) {
           return 'stopped';
         }
-        if (next !== undefined) {
-          missed += sequence - next;
-        }
+        missed += sequence - next;
         next = sequence + 1;
         lastNew = now();
         try {
